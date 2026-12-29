@@ -13,7 +13,7 @@
     "dev": "pnpm --filter @learning-powerup/demo dev",
     "demo": "pnpm --filter @learning-powerup/engine build && pnpm --filter @learning-powerup/sdk build && pnpm --filter @learning-powerup/demo dev",
     "test": "pnpm -r --if-present test",
-    "typecheck": "pnpm -r --if-present typecheck",
+    "typecheck": "pnpm --filter @learning-powerup/engine build && pnpm --filter @learning-powerup/sdk build && pnpm -r --if-present typecheck",
     "lint": "eslint .",
     "api": "pnpm --filter @learning-powerup/api start",
     "mcp": "pnpm --filter @learning-powerup/mcp start"
