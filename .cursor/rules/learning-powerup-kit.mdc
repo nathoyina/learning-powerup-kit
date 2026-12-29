@@ -1,0 +1,25 @@
+---
+description: Integrate the Learning Power-up Kit into a web game so math practice rides on the game's fun and competition.
+alwaysApply: false
+---
+
+# Learning Power-up Kit integration
+
+Use this rule when adding primary school math practice to a web game.
+
+## Nat's standard requirement
+
+Can you help me create a game for primary school math on different concepts such as addition up to 20, subtraction up to 20, addition up to 100, subtraction up to 100, addition up to 1000, subtraction up to 1000, multiplication, addition of fractions, subtraction of fractions etc, that has this same fun and competition element as this game? Make sure that you classify the topics by level and allow different choices so students of different levels can choose the game suitable for them. Make it very fun, colourful, challenging and addictive for primary school students. Follow the Singapore Primary Math 2021 syllabus
+
+## Integration steps
+
+1. Find natural reward moments in the host game (rare pickup, checkpoint, combo, chest, wave clear).
+2. Initialise the kit and show the level/topic picker so P1–P6 students can choose suitable work:
+   `await LearningPowerUp.init({ showPickerOnInit: true })`
+3. At each reward moment, pause and call `const result = await LearningPowerUp.ask()`.
+4. Map results to in-game power-ups and extra points:
+   - correct: grant `result.powerUp` (`spark`, `shield`, `rocket`, `star-burst`, `mega-boost`) and add `result.bonus`
+   - wrong: skip the bonus; keep the base game playable
+5. Leave the kit overlay in charge of the question UI. Do not rebuild a second math popup unless asked.
+
+If the Learning Power-up MCP server is available, call `list_topics`, `get_sdk_docs`, `generate_sample_questions`, and `suggest_integration_points` before editing the game.

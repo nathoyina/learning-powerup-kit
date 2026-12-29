@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "learning-powerup-kit": {
+      "command": "node",
+      "args": ["packages/mcp/dist/index.js"]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@learning-powerup/demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "pnpm --filter @learning-powerup/engine build && pnpm --filter @learning-powerup/sdk build",
+    "dev": "vite --host 0.0.0.0 --port 4173",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
+  },
+  "dependencies": {
+    "@learning-powerup/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.1.7"
+  }
+}
