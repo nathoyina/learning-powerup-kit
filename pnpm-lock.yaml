@@ -22,10 +22,6 @@ importers:
         version: 8.79.0(eslint@9.39.5)(typescript@5.9.3)
 
   apps/demo:
-    dependencies:
-      '@learning-powerup/sdk':
-        specifier: workspace:*
-        version: link:../../packages/sdk
     devDependencies:
       typescript:
         specifier: ^5.9.3
