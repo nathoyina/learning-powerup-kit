@@ -7,3 +7,5 @@ coverage
 .turbo
 apps/demo/dist
 packages/*/dist
+!packages/sdk/dist
+!packages/sdk/dist/**

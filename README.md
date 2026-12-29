@@ -13,7 +13,7 @@ Product owner: **Nat**.
 ## What you get
 
 1. **Question engine** — makes questions on the fly (no giant question bank). Checks answers, including equivalent fractions. Adapts difficulty. Awards points, streaks, speed bonus, and power-ups.
-2. **Drop-in browser SDK** — one npm package or one script tag. Shows a colourful question popup that does not clash with the game’s own design.
+2. **Drop-in browser SDK** — a script tag, a GitHub install, or a copied file. Shows a colourful question popup that does not clash with the game’s own design. The npm package will be `@nathonanana/learning-powerup-sdk`.
 3. **MCP server + Cursor rule** — helps an AI coding agent wire the kit into another game repo.
 
 There is also a tiny demo game, **Star Dash**, so you can see the popup in action.
@@ -22,22 +22,55 @@ There is also a tiny demo game, **Star Dash**, so you can see the popup in actio
 
 ## 3-step quick start (add it to a game)
 
-**Step 1.** Install or copy the SDK into the game.
+The SDK is **not on the npm registry yet**. Use one of the working installs below.
 
-```bash
-pnpm add @learning-powerup/sdk
-```
+**Step 1.** Add the SDK.
 
-Or, for a simple HTML game, copy `packages/sdk/dist/index.umd.js` and add:
+Simplest, for any web game:
 
 ```html
-<script src="./index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/nathoyina/learning-powerup-kit@main/packages/sdk/dist/index.umd.js"></script>
 ```
+
+Then use `window.LearningPowerUp`.
+
+Or, with pnpm, install the SDK folder from GitHub:
+
+```bash
+pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"
+```
+
+Or clone this repo and install the local SDK folder:
+
+```bash
+git clone https://github.com/nathoyina/learning-powerup-kit.git
+```
+
+```bash
+npm install ../learning-powerup-kit/packages/sdk
+```
+
+The built files are already in `packages/sdk/dist`, so a clone does not need a separate SDK build.
+
+**Once published to npm:** `pnpm add @nathonanana/learning-powerup-sdk`. That command will work only after Nat publishes the package. It fails today.
 
 **Step 2.** Start the kit and let the student pick a level.
 
+Script tag:
+
+```html
+<script>
+  await LearningPowerUp.init({
+    theme: "candy",
+    showPickerOnInit: true,
+  });
+</script>
+```
+
+pnpm or local folder install:
+
 ```js
-import LearningPowerUp from "@learning-powerup/sdk";
+import LearningPowerUp from "@nathonanana/learning-powerup-sdk";
 
 await LearningPowerUp.init({
   theme: "candy",
@@ -112,7 +145,7 @@ The MCP server gives a coding agent the syllabus, SDK docs, sample questions, an
    - `generate_sample_questions`
    - `suggest_integration_points`
 
-A Cursor rule and skill in this repo tell the agent how to find reward moments, call `ask()`, map power-ups, and add a level/topic picker.
+A Cursor rule and skill in this repo tell the agent how to find reward moments, call `ask()`, map power-ups, and add a level/topic picker. They also tell the agent not to install the SDK from npm until `@nathonanana/learning-powerup-sdk` is published.
 
 ---
 
@@ -130,7 +163,7 @@ Monorepo layout:
 
 - `packages/engine` — question generation, checking, adaptive difficulty, scoring
 - `packages/api` — optional HTTP API (`/topics`, `/generate`, `/check`)
-- `packages/sdk` — browser overlay, picker, events, local leaderboard
+- `packages/sdk` — browser overlay, picker, events, local leaderboard (`@nathonanana/learning-powerup-sdk`)
 - `packages/mcp` — Cursor / MCP tools
 - `apps/demo` — Star Dash sample game
 

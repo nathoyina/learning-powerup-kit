@@ -8,7 +8,7 @@ export default tseslint.config(
     ignores: ["**/dist/**", "**/node_modules/**", "**/coverage/**", "apps/demo/src/vendor/learning-powerup-sdk.js"],
   },
   {
-    files: ["apps/demo/scripts/**/*.mjs"],
+    files: ["apps/demo/scripts/**/*.mjs", "packages/sdk/scripts/**/*.mjs"],
     languageOptions: {
       globals: {
         process: "readonly",

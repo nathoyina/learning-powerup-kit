@@ -14,12 +14,16 @@ Can you help me create a game for primary school math on different concepts such
 ## Integration steps
 
 1. Find natural reward moments in the host game (rare pickup, checkpoint, combo, chest, wave clear).
-2. Initialise the kit and show the level/topic picker so P1–P6 students can choose suitable work:
+2. Add the SDK with a working install. Do not run `pnpm add @nathonanana/learning-powerup-sdk` until that package is published to npm.
+   - Script tag: `https://cdn.jsdelivr.net/gh/nathoyina/learning-powerup-kit@main/packages/sdk/dist/index.umd.js`, then `window.LearningPowerUp`
+   - pnpm: `pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"`
+   - npm: clone the repo, then `npm install /path/to/learning-powerup-kit/packages/sdk`
+3. Initialise the kit and show the level/topic picker so P1–P6 students can choose suitable work:
    `await LearningPowerUp.init({ showPickerOnInit: true })`
-3. At each reward moment, pause and call `const result = await LearningPowerUp.ask()`.
-4. Map results to in-game power-ups and extra points:
+4. At each reward moment, pause and call `const result = await LearningPowerUp.ask()`.
+5. Map results to in-game power-ups and extra points:
    - correct: grant `result.powerUp` (`spark`, `shield`, `rocket`, `star-burst`, `mega-boost`) and add `result.bonus`
    - wrong: skip the bonus; keep the base game playable
-5. Leave the kit overlay in charge of the question UI. Do not rebuild a second math popup unless asked.
+6. Leave the kit overlay in charge of the question UI. Do not rebuild a second math popup unless asked.
 
 If the Learning Power-up MCP server is available, call `list_topics`, `get_sdk_docs`, `generate_sample_questions`, and `suggest_integration_points` before editing the game.
