@@ -124,14 +124,6 @@ This kit does **not** change that repo. When you are ready, open Pizza Rush in C
 
 ---
 
-## Nat’s standard request
-
-When someone asks for a new primary math game, keep this requirement in view:
-
-> Can you help me create a game for primary school math on different concepts such as addition up to 20, subtraction up to 20, addition up to 100, subtraction up to 100, addition up to 1000, subtraction up to 1000, multiplication, addition of fractions, subtraction of fractions etc, that has this same fun and competition element as this game? Make sure that you classify the topics by level and allow different choices so students of different levels can choose the game suitable for them. Make it very fun, colourful, challenging and addictive for primary school students. Follow the Singapore Primary Math 2021 syllabus
-
----
-
 ## For developers
 
 Monorepo layout:
