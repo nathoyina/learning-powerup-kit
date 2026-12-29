@@ -37,13 +37,13 @@
     "url": "https://github.com/nathoyina/learning-powerup-kit/issues"
   },
   "scripts": {
+    "prebuild": "node scripts/build-engine-if-present.mjs",
     "build": "tsup && tsc -p tsconfig.json --emitDeclarationOnly --declaration --outDir dist",
     "prepublishOnly": "pnpm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
-    "@learning-powerup/engine": "workspace:*",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

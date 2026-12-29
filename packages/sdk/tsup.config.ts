@@ -15,4 +15,9 @@ export default defineConfig({
     return { js: ".js" };
   },
   noExternal: ["@learning-powerup/engine"],
+  esbuildOptions(options) {
+    options.alias = {
+      "@learning-powerup/engine": new URL("../engine/dist/index.js", import.meta.url).pathname,
+    };
+  },
 });

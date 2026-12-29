@@ -76,9 +76,6 @@ importers:
 
   packages/sdk:
     devDependencies:
-      '@learning-powerup/engine':
-        specifier: workspace:*
-        version: link:../engine
       tsup:
         specifier: ^8.5.0
         version: 8.5.1(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)

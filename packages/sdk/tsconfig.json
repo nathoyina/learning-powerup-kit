@@ -4,7 +4,10 @@
     "outDir": "dist",
     "rootDir": "src",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "declaration": true
+    "declaration": true,
+    "paths": {
+      "@learning-powerup/engine": ["../engine/dist/index.d.ts"]
+    }
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts"]
