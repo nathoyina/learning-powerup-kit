@@ -9,19 +9,23 @@ Can you help me create a game for primary school math on different concepts such
 ## How to wire the kit into a game
 
 1. Find natural reward moments: rare pickups, checkpoints, combo fills, wave clears, treasure chests. Do not quiz on every jump.
-2. Call `await LearningPowerUp.init({ showPickerOnInit: true })` so the student can choose P1–P6 and topics.
-3. Pause the game and `const result = await LearningPowerUp.ask()`.
-4. Map the result:
+2. Add the SDK with a working install. Do **not** run `pnpm add @nathonanana/learning-powerup-sdk` until that package has been published to npm.
+   - Script tag: `<script src="https://cdn.jsdelivr.net/gh/nathoyina/learning-powerup-kit@main/packages/sdk/dist/index.umd.js"></script>` then use `window.LearningPowerUp`
+   - pnpm: `pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"`
+   - npm: clone the repo, then `npm install /path/to/learning-powerup-kit/packages/sdk`
+3. Call `await LearningPowerUp.init({ showPickerOnInit: true })` so the student can choose P1–P6 and topics.
+4. Pause the game and `const result = await LearningPowerUp.ask()`.
+5. Map the result:
    - `result.correct` → grant `result.powerUp` and add `result.bonus` to the game score
    - wrong answer → no bonus; do not wreck the base game loop
-5. Keep the popup as the kit overlay. Do not restyle it with the host game CSS.
+6. Keep the popup as the kit overlay. Do not restyle it with the host game CSS.
 
 Power-up ids: `spark`, `shield`, `rocket`, `star-burst`, `mega-boost`.
 
 ## Packages
 
 - `@learning-powerup/engine` — generate and check questions
-- `@learning-powerup/sdk` — browser overlay
+- `@nathonanana/learning-powerup-sdk` — browser overlay, with the question engine bundled in
 - `@learning-powerup/mcp` — tools: `list_topics`, `get_sdk_docs`, `generate_sample_questions`, `suggest_integration_points`
 - `@learning-powerup/demo` — Star Dash, `pnpm demo`
 

@@ -1,7 +1,8 @@
 {
-  "name": "@learning-powerup/sdk",
-  "version": "1.0.0",
+  "name": "@nathonanana/learning-powerup-sdk",
+  "version": "0.1.0",
   "description": "Drop-in browser SDK that adds Singapore Primary Math power-up questions to any web game",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -14,16 +15,35 @@
     },
     "./umd": "./dist/index.umd.js"
   },
-  "files": ["dist"],
+  "files": [
+    "dist/index.js",
+    "dist/index.cjs",
+    "dist/index.umd.js",
+    "dist/index.d.ts",
+    "dist/types.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nathoyina/learning-powerup-kit.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/nathoyina/learning-powerup-kit#readme",
+  "bugs": {
+    "url": "https://github.com/nathoyina/learning-powerup-kit/issues"
+  },
   "scripts": {
     "build": "tsup && tsc -p tsconfig.json --emitDeclarationOnly --declaration --outDir dist",
+    "prepublishOnly": "pnpm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
-  "dependencies": {
-    "@learning-powerup/engine": "workspace:*"
-  },
   "devDependencies": {
+    "@learning-powerup/engine": "workspace:*",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

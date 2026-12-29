@@ -12,7 +12,10 @@ Can you help me create a game for primary school math on different concepts such
 ## Steps
 
 1. Read the host game and list reward moments.
-2. Add the SDK (`@learning-powerup/sdk` or the UMD script).
+2. Add the SDK with a working install. Do not use `pnpm add @nathonanana/learning-powerup-sdk` until it is published to npm.
+   - Script tag: `https://cdn.jsdelivr.net/gh/nathoyina/learning-powerup-kit@main/packages/sdk/dist/index.umd.js`
+   - pnpm: `pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"`
+   - npm: clone the repo, then `npm install /path/to/learning-powerup-kit/packages/sdk`
 3. Call `init()` with the colourful level/topic picker.
 4. At reward moments call `ask()` and map `{ correct, bonus, powerUp, points }` to the game's own power-ups and score.
 5. Keep the kit overlay isolated. Do not let host CSS restyle it.

@@ -1,4 +1,6 @@
-import type { PowerUpId, PrimaryLevel } from "@learning-powerup/engine";
+export type PrimaryLevel = "P1" | "P2" | "P3" | "P4" | "P5" | "P6";
+
+export type PowerUpId = "spark" | "shield" | "rocket" | "star-burst" | "mega-boost";
 
 export type ThemeName = "candy" | "space" | "jungle";
 

@@ -1,8 +1,4 @@
-import {
-  PracticeSession,
-  type PowerUpId,
-  type PrimaryLevel,
-} from "@learning-powerup/engine";
+import { PracticeSession } from "@learning-powerup/engine";
 import { Overlay } from "./overlay.js";
 import { readLeaderboard, writeScore } from "./leaderboard.js";
 import { playCorrect, playStreak, playWrong, setSoundEnabled } from "./sounds.js";
@@ -13,6 +9,8 @@ import type {
   KitEvent,
   KitEventPayload,
   LeaderboardEntry,
+  PowerUpId,
+  PrimaryLevel,
   ThemeName,
 } from "./types.js";
 
