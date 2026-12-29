@@ -1,4 +1,4 @@
-import LearningPowerUp from "@learning-powerup/sdk";
+import LearningPowerUp from "./vendor/learning-powerup-sdk.js";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game")!;
 const ctx = canvas.getContext("2d")!;
