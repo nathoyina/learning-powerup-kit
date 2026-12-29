@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Star Dash — Learning Power-up Demo</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>⭐</text></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="hud">
+      <div>
+        <strong>Star Dash</strong>
+        <span id="status">Pick a level, then collect stars!</span>
+      </div>
+      <div class="stats">
+        <span>Score <b id="score">0</b></span>
+        <span>Kit <b id="kit">0</b></span>
+        <span>Power <b id="power">none</b></span>
+      </div>
+    </div>
+    <canvas id="game" width="960" height="540"></canvas>
+    <p class="help">Move with arrows, WASD, or drag. Every 4 stars opens a math power-up.</p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
