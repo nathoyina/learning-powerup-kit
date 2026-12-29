@@ -5,23 +5,19 @@ Drop-in browser SDK. The host game keeps its own fun and scoring. The kit only a
 
 ## Install
 
-The SDK is not on the npm registry yet. Do not run pnpm add @nathonanana/learning-powerup-sdk until it is published.
+Primary install from npm:
+  pnpm add @nathonanana/learning-powerup-sdk
+  npm install @nathonanana/learning-powerup-sdk
+  import LearningPowerUp from "@nathonanana/learning-powerup-sdk";
+
+The published package default-exports init, ask, showPicker, onCorrect, onWrong, onStreak, getScore, and getLeaderboard. Named imports such as init and ask also work.
 
 Script tag:
-  <script src="https://cdn.jsdelivr.net/gh/nathoyina/learning-powerup-kit@main/packages/sdk/dist/index.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.1.0/dist/index.umd.js"></script>
   const kit = window.LearningPowerUp;
 
-pnpm from GitHub:
+GitHub fallback:
   pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"
-  import LearningPowerUp from "@nathonanana/learning-powerup-sdk";
-
-npm from a clone:
-  git clone https://github.com/nathoyina/learning-powerup-kit.git
-  npm install /path/to/learning-powerup-kit/packages/sdk
-  import LearningPowerUp from "@nathonanana/learning-powerup-sdk";
-
-Coming later, once published to npm:
-  pnpm add @nathonanana/learning-powerup-sdk
 
 ## API
 

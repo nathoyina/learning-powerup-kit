@@ -1,5 +1,7 @@
 # Learning Power-up Kit
 
+[![npm](https://img.shields.io/npm/v/@nathonanana/learning-powerup-sdk)](https://www.npmjs.com/package/@nathonanana/learning-powerup-sdk)
+
 A plug-in kit that turns **any existing web game** into a primary school math game.
 
 The game stays fun. At exciting moments — collecting a star, opening a chest, finishing a lap — the game asks this kit for a math question. A correct answer earns a power-up and bonus points. The competition of the original game is what makes the practice feel addictive.
@@ -13,7 +15,7 @@ Product owner: **Nat**.
 ## What you get
 
 1. **Question engine** — makes questions on the fly (no giant question bank). Checks answers, including equivalent fractions. Adapts difficulty. Awards points, streaks, speed bonus, and power-ups.
-2. **Drop-in browser SDK** — a script tag, a GitHub install, or a copied file. Shows a colourful question popup that does not clash with the game’s own design. The npm package will be `@nathonanana/learning-powerup-sdk`.
+2. **Drop-in browser SDK** — install `@nathonanana/learning-powerup-sdk` from npm, or use the script tag. Shows a colourful question popup that does not clash with the game’s own design.
 3. **MCP server + Cursor rule** — helps an AI coding agent wire the kit into another game repo.
 
 There is also a tiny demo game, **Star Dash**, so you can see the popup in action.
@@ -22,39 +24,44 @@ There is also a tiny demo game, **Star Dash**, so you can see the popup in actio
 
 ## 3-step quick start (add it to a game)
 
-The SDK is **not on the npm registry yet**. Use one of the working installs below.
+**Step 1.** Add the SDK from npm.
 
-**Step 1.** Add the SDK.
+```bash
+pnpm add @nathonanana/learning-powerup-sdk
+```
 
-Simplest, for any web game:
+Or with npm:
+
+```bash
+npm install @nathonanana/learning-powerup-sdk
+```
+
+For a plain HTML game, use the versioned script tag:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/nathoyina/learning-powerup-kit@main/packages/sdk/dist/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.1.0/dist/index.umd.js"></script>
 ```
 
 Then use `window.LearningPowerUp`.
 
-Or, with pnpm, install the SDK folder from GitHub:
+GitHub install still works if you need it:
 
 ```bash
 pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"
 ```
 
-Or clone this repo and install the local SDK folder:
-
-```bash
-git clone https://github.com/nathoyina/learning-powerup-kit.git
-```
-
-```bash
-npm install ../learning-powerup-kit/packages/sdk
-```
-
-The built files are already in `packages/sdk/dist`, so a clone does not need a separate SDK build.
-
-**Once published to npm:** `pnpm add @nathonanana/learning-powerup-sdk`. That command will work only after Nat publishes the package. It fails today.
-
 **Step 2.** Start the kit and let the student pick a level.
+
+```js
+import LearningPowerUp from "@nathonanana/learning-powerup-sdk";
+
+await LearningPowerUp.init({
+  theme: "candy",
+  showPickerOnInit: true,
+});
+```
+
+The published package exports a default object with `init`, `ask`, `showPicker`, `onCorrect`, `onWrong`, `onStreak`, `getScore`, and `getLeaderboard`. Named imports such as `init` and `ask` also work.
 
 Script tag:
 
@@ -65,17 +72,6 @@ Script tag:
     showPickerOnInit: true,
   });
 </script>
-```
-
-pnpm or local folder install:
-
-```js
-import LearningPowerUp from "@nathonanana/learning-powerup-sdk";
-
-await LearningPowerUp.init({
-  theme: "candy",
-  showPickerOnInit: true,
-});
 ```
 
 **Step 3.** At a reward moment, ask a question and use the result.
@@ -104,6 +100,8 @@ Then open [http://localhost:4173](http://localhost:4173).
 - Pick a Primary level and topics.
 - Fly with arrow keys, WASD, or drag.
 - Every 4 stars, a math power-up question appears.
+
+Star Dash uses the same SDK that games install from npm: `@nathonanana/learning-powerup-sdk`.
 
 Other useful commands:
 
@@ -145,7 +143,7 @@ The MCP server gives a coding agent the syllabus, SDK docs, sample questions, an
    - `generate_sample_questions`
    - `suggest_integration_points`
 
-A Cursor rule and skill in this repo tell the agent how to find reward moments, call `ask()`, map power-ups, and add a level/topic picker. They also tell the agent not to install the SDK from npm until `@nathonanana/learning-powerup-sdk` is published.
+A Cursor rule and skill in this repo tell the agent how to find reward moments, call `ask()`, map power-ups, and add a level/topic picker. The primary install is `pnpm add @nathonanana/learning-powerup-sdk`.
 
 ---
 

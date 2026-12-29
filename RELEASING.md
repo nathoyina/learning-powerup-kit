@@ -1,62 +1,35 @@
 # How to publish the SDK to npm
 
-This note is for Nat. You do not need to be a developer to follow it. The only package that will be published is:
+This note is for Nat. You do not need to be a developer to follow it. The only package published to npm is:
 
 **`@nathonanana/learning-powerup-sdk`**
+
+The first publish is done. Version `0.1.0` is live at [https://www.npmjs.com/package/@nathonanana/learning-powerup-sdk](https://www.npmjs.com/package/@nathonanana/learning-powerup-sdk).
 
 The question engine is already packed inside that SDK, so game makers only need this one package. The MCP server stays in this GitHub repo for Cursor and is not published to npm.
 
 Do **not** ask an AI agent to publish. Publishing needs your npm login.
 
-## One-time setup
+## What already happened
 
-### 1. Create the npm account
+1. You created the npm account `nathonanana`.
+2. You published `@nathonanana/learning-powerup-sdk` version `0.1.0`.
+3. npm used **staged publishing** for that new package. A staged release waits for approval on npmjs.com before everyone can install it. Version `0.1.0` is now approved and live.
 
-You already created the free npm account `nathonanana`. Sign in at [https://www.npmjs.com](https://www.npmjs.com).
+Later publishes may also be staged. If a new version does not appear for install right away, open the package on npmjs.com and approve the staged release.
 
-Scoped packages such as `@nathonanana/...` can be published from that username. You do not need a paid plan for a public package.
+## GitHub trusted publisher
 
-### 2. First publish from your computer
+You are setting up the GitHub Actions trusted publisher so later versions can publish without a long-lived npm token.
 
-npm usually needs the package to exist once before GitHub can publish later versions automatically.
+On the package page at npmjs.com, the trusted publisher should use:
 
-On your computer:
+- Organization or user: `nathoyina`
+- Repository: `learning-powerup-kit`
+- Workflow filename: `publish.yml`
+- Allowed action: **publish** (`npm publish`)
 
-1. Install [Node.js](https://nodejs.org) if it is not already installed.
-2. Open a terminal in this project folder.
-3. Sign in:
-
-```bash
-npm login
-```
-
-Use the `nathonanana` account.
-
-4. Build and publish the SDK:
-
-```bash
-pnpm install
-pnpm --filter @learning-powerup/engine build
-pnpm --filter @nathonanana/learning-powerup-sdk build
-cd packages/sdk
-npm publish --access public
-```
-
-5. Check that [https://www.npmjs.com/package/@nathonanana/learning-powerup-sdk](https://www.npmjs.com/package/@nathonanana/learning-powerup-sdk) shows version `0.1.0`.
-
-### 3. Let GitHub publish later versions
-
-After the first publish:
-
-1. Open the package page on npmjs.com.
-2. Open **Settings** (or **Trusted publishing**).
-3. Add a **GitHub Actions** trusted publisher with:
-   - Organization or user: `nathoyina`
-   - Repository: `learning-powerup-kit`
-   - Workflow filename: `publish.yml`
-4. Allow **npm publish**.
-
-This uses a short-lived GitHub login. You do not need to create a long-lived npm token.
+This repo already includes that workflow in `.github/workflows/publish.yml`.
 
 ## Later releases
 
@@ -65,6 +38,15 @@ When you want a new version:
 1. Ask for the version number in `packages/sdk/package.json` to be updated, for example `0.1.1`.
 2. Merge that change to `main`.
 3. Create a GitHub tag that matches the version, for example `v0.1.1`.
-4. GitHub Actions will publish that version.
+4. GitHub Actions will publish that version, if the trusted publisher is set up.
+5. If npm stages the release, approve it on npmjs.com.
 
-If the GitHub publish fails, the first-publish steps above still work from your computer after `npm login`.
+If the GitHub publish is not ready yet, you can still publish from your computer after `npm login`:
+
+```bash
+pnpm install
+pnpm --filter @learning-powerup/engine build
+pnpm --filter @nathonanana/learning-powerup-sdk build
+cd packages/sdk
+npm publish --access public
+```
