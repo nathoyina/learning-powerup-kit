@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Headless question demo — Learning Power-up Kit</title>
+    <link rel="stylesheet" href="/src/headless.css" />
+  </head>
+  <body>
+    <main>
+      <p class="kicker">Headless mode</p>
+      <h1>Your game draws the question</h1>
+      <p>The kit still makes the maths, checks the answer, and keeps the score.</p>
+      <section id="card">
+        <p id="prompt">Loading…</p>
+        <input id="answer" aria-label="Your answer" autocomplete="off" />
+        <button id="go" type="button">Check</button>
+        <p id="feedback"></p>
+        <p id="score">Kit points: 0</p>
+      </section>
+      <p><a href="/">Back to Star Dash</a></p>
+    </main>
+    <script type="module" src="/src/headless.ts"></script>
+  </body>
+</html>

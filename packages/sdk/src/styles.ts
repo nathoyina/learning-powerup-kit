@@ -1,7 +1,32 @@
 export const OVERLAY_CSS = `
 :host {
   all: initial;
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  --lpk-font: "Trebuchet MS", "Segoe UI", sans-serif;
+  --lpk-text: #1b1140;
+  --lpk-card-bg: linear-gradient(180deg, #fff7d6 0%, #ffe3f3 48%, #d9f4ff 100%);
+  --lpk-overlay: rgba(18, 10, 48, 0.62);
+  --lpk-accent: #5b4dff;
+  --lpk-badge-bg: #ff4f9a;
+  --lpk-badge-text: #ffffff;
+  --lpk-button-bg: #ffffff;
+  --lpk-button-text: #1b1140;
+  --lpk-go-bg: #3ee08f;
+  --lpk-go-text: #ffffff;
+  --lpk-radius: 28px;
+  --lpk-prompt-size: clamp(32px, 7vw, 48px);
+  --lpk-shadow: 0 18px 0 #ff7ab8, 0 28px 50px rgba(0,0,0,.28);
+  font-family: var(--lpk-font);
+}
+:host([data-theme="space"]) {
+  --lpk-text: #ffffff;
+  --lpk-card-bg: linear-gradient(180deg, #1b1464 0%, #3b2bb5 55%, #6d4dff 100%);
+  --lpk-badge-bg: #ffd84d;
+  --lpk-badge-text: #1b1140;
+  --lpk-shadow: 0 18px 0 #24186e, 0 28px 50px rgba(0,0,0,.4);
+}
+:host([data-theme="jungle"]) {
+  --lpk-card-bg: linear-gradient(180deg, #e9ffd6 0%, #b8f27a 50%, #7ad37a 100%);
+  --lpk-shadow: 0 18px 0 #2f8a3a, 0 28px 50px rgba(0,0,0,.28);
 }
 .lpk-root {
   position: fixed;
@@ -10,7 +35,7 @@ export const OVERLAY_CSS = `
   display: none;
   align-items: center;
   justify-content: center;
-  background: rgba(18, 10, 48, 0.62);
+  background: var(--lpk-overlay);
   backdrop-filter: blur(4px);
 }
 .lpk-root.open { display: flex; }
@@ -18,24 +43,16 @@ export const OVERLAY_CSS = `
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100vh - 24px);
   overflow: auto;
-  border-radius: 28px;
+  border-radius: var(--lpk-radius);
   padding: 22px 22px 18px;
-  color: #1b1140;
-  background: linear-gradient(180deg, #fff7d6 0%, #ffe3f3 48%, #d9f4ff 100%);
-  box-shadow: 0 18px 0 #ff7ab8, 0 28px 50px rgba(0,0,0,.28);
+  color: var(--lpk-text);
+  background: var(--lpk-card-bg);
+  box-shadow: var(--lpk-shadow);
   border: 5px solid #fff;
   position: relative;
   animation: pop .28s ease-out;
 }
-.lpk-card.theme-space {
-  background: linear-gradient(180deg, #1b1464 0%, #3b2bb5 55%, #6d4dff 100%);
-  color: #fff;
-  box-shadow: 0 18px 0 #24186e, 0 28px 50px rgba(0,0,0,.4);
-}
-.lpk-card.theme-jungle {
-  background: linear-gradient(180deg, #e9ffd6 0%, #b8f27a 50%, #7ad37a 100%);
-  box-shadow: 0 18px 0 #2f8a3a, 0 28px 50px rgba(0,0,0,.28);
-}
+:host(.no-anim) .lpk-card { animation: none; }
 @keyframes pop {
   from { transform: scale(.86) translateY(16px); opacity: 0; }
   to { transform: scale(1) translateY(0); opacity: 1; }
@@ -48,14 +65,13 @@ export const OVERLAY_CSS = `
   margin-bottom: 10px;
 }
 .lpk-badge {
-  background: #ff4f9a;
-  color: white;
+  background: var(--lpk-badge-bg);
+  color: var(--lpk-badge-text);
   font-weight: 800;
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 14px;
 }
-.lpk-card.theme-space .lpk-badge { background: #ffd84d; color: #1b1140; }
 .lpk-iconbtn {
   border: 0;
   border-radius: 14px;
@@ -63,7 +79,8 @@ export const OVERLAY_CSS = `
   min-height: 44px;
   font-size: 20px;
   cursor: pointer;
-  background: #fff;
+  background: var(--lpk-button-bg);
+  color: var(--lpk-button-text);
   box-shadow: 0 4px 0 #d7c4ff;
 }
 .lpk-title {
@@ -81,20 +98,20 @@ export const OVERLAY_CSS = `
 .lpk-topics { grid-template-columns: 1fr 1fr; }
 .lpk-choice {
   border: 0;
-  border-radius: 18px;
+  border-radius: calc(var(--lpk-radius) * 0.64);
   min-height: 64px;
   padding: 10px;
   font-size: 18px;
   font-weight: 800;
   cursor: pointer;
-  color: #1b1140;
-  background: #fff;
+  color: var(--lpk-button-text);
+  background: var(--lpk-button-bg);
   box-shadow: 0 5px 0 #ffb3d4;
 }
-.lpk-choice:hover, .lpk-choice:focus-visible { transform: translateY(-1px); outline: 3px solid #5b4dff; }
+.lpk-choice:hover, .lpk-choice:focus-visible { transform: translateY(-1px); outline: 3px solid var(--lpk-accent); }
 .lpk-choice.active { background: #ffe14a; box-shadow: 0 5px 0 #e0b400; }
 .lpk-prompt {
-  font-size: clamp(32px, 7vw, 48px);
+  font-size: var(--lpk-prompt-size);
   font-weight: 900;
   text-align: center;
   margin: 8px 0 12px;
@@ -106,8 +123,8 @@ export const OVERLAY_CSS = `
   font-size: 32px;
   font-weight: 800;
   text-align: center;
-  border: 4px solid #5b4dff;
-  border-radius: 18px;
+  border: 4px solid var(--lpk-accent);
+  border-radius: calc(var(--lpk-radius) * 0.64);
   padding: 10px;
   margin-bottom: 12px;
   background: #fff;
@@ -119,6 +136,7 @@ export const OVERLAY_CSS = `
   gap: 8px;
 }
 .lpk-keys.compact { grid-template-columns: repeat(3, 1fr); }
+.lpk-keys.choices { grid-template-columns: 1fr 1fr; }
 .lpk-key:disabled { visibility: hidden; }
 .lpk-key {
   min-height: 52px;
@@ -127,11 +145,11 @@ export const OVERLAY_CSS = `
   font-size: 22px;
   font-weight: 800;
   cursor: pointer;
-  background: #fff;
-  color: #1b1140;
+  background: var(--lpk-button-bg);
+  color: var(--lpk-button-text);
   box-shadow: 0 4px 0 #c9b8ff;
 }
-.lpk-key.go { background: #3ee08f; box-shadow: 0 4px 0 #1ea864; }
+.lpk-key.go { background: var(--lpk-go-bg); box-shadow: 0 4px 0 #1ea864; }
 .lpk-key.warn { background: #ffd36a; box-shadow: 0 4px 0 #d7a21a; }
 .lpk-hint { text-align: center; min-height: 22px; font-weight: 700; }
 .lpk-timer {
@@ -160,18 +178,18 @@ export const OVERLAY_CSS = `
   font-weight: 800;
   color: #8a1048;
 }
-.lpk-card.theme-space .lpk-power { color: #ffe14a; }
+:host([data-theme="space"]) .lpk-power { color: #ffe14a; }
 .lpk-actions { display: flex; gap: 10px; margin-top: 14px; }
 .lpk-go {
   flex: 1;
   min-height: 54px;
   border: 0;
-  border-radius: 18px;
+  border-radius: calc(var(--lpk-radius) * 0.64);
   font-size: 20px;
   font-weight: 900;
   cursor: pointer;
-  background: #5b4dff;
-  color: white;
+  background: var(--lpk-accent);
+  color: var(--lpk-go-text);
   box-shadow: 0 5px 0 #3428b8;
 }
 .lpk-confetti {
@@ -199,3 +217,19 @@ export const OVERLAY_CSS = `
   clip: rect(0 0 0 0);
 }
 `;
+
+export const TOKEN_VARS: Record<string, string> = {
+  fontFamily: "--lpk-font",
+  text: "--lpk-text",
+  cardBackground: "--lpk-card-bg",
+  overlay: "--lpk-overlay",
+  accent: "--lpk-accent",
+  badgeBackground: "--lpk-badge-bg",
+  badgeText: "--lpk-badge-text",
+  buttonBackground: "--lpk-button-bg",
+  buttonText: "--lpk-button-text",
+  goBackground: "--lpk-go-bg",
+  goText: "--lpk-go-text",
+  radius: "--lpk-radius",
+  promptSize: "--lpk-prompt-size",
+};

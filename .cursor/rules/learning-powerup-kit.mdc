@@ -16,7 +16,7 @@ Can you help me create a game for primary school math on different concepts such
 1. Find natural reward moments in the host game (rare pickup, checkpoint, combo, chest, wave clear).
 2. Add the SDK from npm: `pnpm add @nathonanana/learning-powerup-sdk` or `npm install @nathonanana/learning-powerup-sdk`.
    - Import: `import LearningPowerUp from "@nathonanana/learning-powerup-sdk"`
-   - Script tag: `https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.1.0/dist/index.umd.js`, then `window.LearningPowerUp`
+   - Script tag: `https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js`, then `window.LearningPowerUp`
    - GitHub fallback: `pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"`
 3. Initialise the kit and show the level/topic picker so P1–P6 students can choose suitable work:
    `await LearningPowerUp.init({ showPickerOnInit: true })`
@@ -24,6 +24,6 @@ Can you help me create a game for primary school math on different concepts such
 5. Map results to in-game power-ups and extra points:
    - correct: grant `result.powerUp` (`spark`, `shield`, `rocket`, `star-burst`, `mega-boost`) and add `result.bonus`
    - wrong: skip the bonus; keep the base game playable
-6. Leave the kit overlay in charge of the question UI. Do not rebuild a second math popup unless asked.
+6. Leave the kit overlay in charge of the question UI unless the game needs a closer match. Then use `tokens`, `strings`, `powerUps`, timer/keypad/attempts, or `createSession()` / `ask({ render })` for a custom screen. Keep `ask()` results as `{ correct, bonus, powerUp, points }`.
 
 If the Learning Power-up MCP server is available, call `list_topics`, `get_sdk_docs`, `generate_sample_questions`, and `suggest_integration_points` before editing the game.

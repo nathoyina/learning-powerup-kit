@@ -7,6 +7,14 @@ const kitEl = document.querySelector("#kit")!;
 const powerEl = document.querySelector("#power")!;
 const statusEl = document.querySelector("#status")!;
 
+const POWER_LABELS: Record<string, string> = {
+  spark: "Star spark",
+  shield: "Comet shield",
+  rocket: "Warp rocket",
+  "star-burst": "Galaxy burst",
+  "mega-boost": "Supernova",
+};
+
 const keys = new Set<string>();
 const player = { x: 80, y: 270, r: 18, speed: 4.2 };
 let stars: { x: number; y: number; r: number }[] = [];
@@ -43,7 +51,7 @@ async function maybeAsk(): Promise<void> {
     if (result.powerUp === "shield") shieldUntil = performance.now() + 5000;
     if (result.powerUp === "rocket" || result.powerUp === "mega-boost") boostUntil = performance.now() + 5000;
     if (result.powerUp === "star-burst" || result.powerUp === "mega-boost") magnetUntil = performance.now() + 5000;
-    powerEl.textContent = result.powerUp ?? "spark";
+    powerEl.textContent = result.powerUp ? POWER_LABELS[result.powerUp] ?? result.powerUp : "Star spark";
     statusEl.textContent = "Nice! Power-up granted.";
   } else {
     statusEl.textContent = "No bonus this time — keep collecting!";
@@ -143,9 +151,30 @@ async function start(): Promise<void> {
   bindInput();
   resetStars();
   await LearningPowerUp.init({
-    theme: "candy",
+    theme: "space",
     playerName: "Star Pilot",
     showPickerOnInit: true,
+    tokens: {
+      accent: "#7af0ff",
+      goText: "#1b1140",
+      badgeBackground: "#ffe14a",
+      badgeText: "#1b1140",
+      radius: "22px",
+      overlay: "rgba(6, 12, 36, 0.72)",
+    },
+    strings: {
+      badge: "Star Dash Maths",
+      pickerTitle: "Choose your flight level",
+      questionTitle: "Star question!",
+      play: "Launch!",
+    },
+    powerUps: {
+      spark: { name: "Star spark", icon: "⭐" },
+      shield: { name: "Comet shield", icon: "☄️" },
+      rocket: { name: "Warp rocket", icon: "🚀" },
+      "star-burst": { name: "Galaxy burst", icon: "🌌" },
+      "mega-boost": { name: "Supernova", icon: "💥" },
+    },
   });
   LearningPowerUp.onCorrect(() => {
     for (let i = 0; i < 18; i += 1) {

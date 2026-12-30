@@ -1,4 +1,5 @@
-import type { AskOptions, AskResult, InitOptions, KitEvent, KitEventPayload, LeaderboardEntry, PowerUpId, PrimaryLevel, ThemeName } from "./types.js";
+import { createSession } from "./headless.js";
+import type { AskOptions, AskResult, InitOptions, KitEvent, KitEventPayload, LeaderboardEntry } from "./types.js";
 type Handler = (payload: KitEventPayload) => void;
 export declare function init(options?: InitOptions): Promise<void>;
 export declare function showPicker(): Promise<void>;
@@ -25,7 +26,11 @@ declare const api: {
     getScore: typeof getScore;
     getLeaderboard: typeof getLeaderboard;
     destroy: typeof destroy;
+    createSession: typeof createSession;
 };
 export default api;
-export type { AskOptions, AskResult, InitOptions, LeaderboardEntry, PowerUpId, PrimaryLevel, ThemeName };
+export { createSession };
+export type { HeadlessSession, HeadlessSessionOptions, HeadlessSubmitResult } from "./headless.js";
+export type { PublicQuestion } from "./question.js";
+export type { AskOptions, AskResult, FeedbackInfo, InitOptions, KitStrings, LeaderboardEntry, PowerUpDisplay, PowerUpId, PrimaryLevel, ThemeName, ThemeTokens, KeypadMode, } from "./types.js";
 //# sourceMappingURL=index.d.ts.map
