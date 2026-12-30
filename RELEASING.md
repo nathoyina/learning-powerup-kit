@@ -35,11 +35,13 @@ This repo already includes that workflow in `.github/workflows/publish.yml`.
 
 When you want a new version:
 
-1. Ask for the version number in `packages/sdk/package.json` to be updated, for example `0.1.1`.
+1. Ask for the version number in `packages/sdk/package.json` to be updated, for example `0.2.0`.
 2. Merge that change to `main`.
-3. Create a GitHub tag that matches the version, for example `v0.1.1`.
+3. Create a GitHub tag that matches the version, for example `v0.2.0`.
 4. GitHub Actions will publish that version, if the trusted publisher is set up.
 5. If npm stages the release, approve it on npmjs.com.
+
+Do not ask a coding agent to publish. Tag the release yourself after the version change is on `main`.
 
 If the GitHub publish is not ready yet, you can still publish from your computer after `npm login`:
 

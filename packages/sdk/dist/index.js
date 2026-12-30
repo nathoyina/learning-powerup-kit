@@ -1345,11 +1345,215 @@ var PracticeSession = class {
   }
 };
 
+// src/strings.ts
+var DEFAULT_STRINGS = {
+  badge: "Math Power-up",
+  pickerTitle: "Pick your level!",
+  pickerSubtitle: "Choose a Primary level, then the topics you want to practise.",
+  play: "Let's play!",
+  questionTitle: "Power-up question!",
+  answerLabel: "Your answer",
+  go: "GO",
+  soundOn: "\u{1F50A}",
+  soundOff: "\u{1F507}",
+  correct: "Yes! Power-up unlocked!",
+  wrong: "Almost! Answer: {answer}",
+  tryAgain: "Try again!",
+  hintPrefix: "Hint:",
+  keepGoing: "Keep going \u2014 the next star is yours!",
+  hintDefault: "Type your answer, then tap GO!",
+  hintFraction: "Fractions like 1/2 or 1 1/2 are both okay.",
+  hintRemainder: "Example: 5 r 2",
+  hintYesNo: "Tap yes or no.",
+  hintRatio: "You can type 2:3 or a number."
+};
+var DEFAULT_POWER_UPS = {
+  spark: { name: "Spark!", icon: "\u2728" },
+  shield: { name: "Shield!", icon: "\u{1F6E1}\uFE0F" },
+  rocket: { name: "Rocket boost!", icon: "\u{1F680}" },
+  "star-burst": { name: "Star burst!", icon: "\u{1F31F}" },
+  "mega-boost": { name: "MEGA BOOST!", icon: "\u{1F4A5}" }
+};
+function mergeStrings(overrides) {
+  return { ...DEFAULT_STRINGS, ...overrides };
+}
+function mergePowerUps(overrides) {
+  return {
+    spark: { ...DEFAULT_POWER_UPS.spark, ...overrides?.spark },
+    shield: { ...DEFAULT_POWER_UPS.shield, ...overrides?.shield },
+    rocket: { ...DEFAULT_POWER_UPS.rocket, ...overrides?.rocket },
+    "star-burst": { ...DEFAULT_POWER_UPS["star-burst"], ...overrides?.["star-burst"] },
+    "mega-boost": { ...DEFAULT_POWER_UPS["mega-boost"], ...overrides?.["mega-boost"] }
+  };
+}
+function fillTemplate(template, values) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
+}
+
+// src/config.ts
+function resolveConfig(options = {}, previous) {
+  const timer = options.timer;
+  const timerEnabled = timer === void 0 ? previous?.timerEnabled ?? true : timer !== false;
+  const timerMs = typeof timer === "object" && timer.durationMs ? timer.durationMs : previous?.timerMs ?? 12e3;
+  return {
+    theme: options.theme ?? previous?.theme ?? "candy",
+    tokens: { ...previous?.tokens, ...options.tokens },
+    fontFamily: options.fontFamily ?? options.tokens?.fontFamily ?? previous?.fontFamily,
+    stylesheetUrl: options.stylesheetUrl ?? previous?.stylesheetUrl,
+    strings: mergeStrings({ ...previous?.strings, ...options.strings }),
+    powerUps: mergePowerUps({ ...previous?.powerUps, ...options.powerUps }),
+    showPowerUpFeedback: options.showPowerUpFeedback ?? previous?.showPowerUpFeedback ?? true,
+    formatFeedback: options.formatFeedback ?? previous?.formatFeedback,
+    hideFeedback: options.hideFeedback ?? previous?.hideFeedback ?? false,
+    feedbackMs: options.feedbackMs ?? previous?.feedbackMs ?? 1200,
+    confetti: options.confetti ?? previous?.confetti ?? true,
+    animations: options.animations ?? previous?.animations ?? true,
+    timerEnabled,
+    timerMs,
+    keypad: options.keypad ?? previous?.keypad ?? "auto",
+    attempts: Math.max(1, options.attempts ?? previous?.attempts ?? 1),
+    hints: options.hints ?? previous?.hints ?? true,
+    sound: options.sound ?? previous?.sound ?? true
+  };
+}
+
+// src/choices.ts
+function buildChoices(answer, answerKind) {
+  if (answerKind === "yesno") {
+    return ["yes", "no"];
+  }
+  if (answerKind !== "integer" && answerKind !== "percent") {
+    return null;
+  }
+  const value = Number(answer);
+  if (!Number.isFinite(value)) {
+    return null;
+  }
+  const candidates = [value, value + 1, value - 1, value + 2, value + 10, Math.max(0, value - 2)];
+  const unique = [];
+  for (const candidate of candidates) {
+    if (!unique.includes(candidate)) unique.push(candidate);
+    if (unique.length === 4) break;
+  }
+  return unique.map(String).sort((a, b) => Number(a) - Number(b));
+}
+
+// src/leaderboard.ts
+var KEY = "learning-powerup-leaderboard-v1";
+function readLeaderboard() {
+  try {
+    if (typeof localStorage === "undefined") return [];
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+function writeScore(entry) {
+  const next = [...readLeaderboard(), entry].sort((a, b) => b.points - a.points || b.bestStreak - a.bestStreak).slice(0, 10);
+  if (typeof localStorage !== "undefined") {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  }
+  return next;
+}
+
+// src/headless.ts
+function toPublic(question) {
+  return {
+    id: question.id,
+    topicId: question.topicId,
+    level: question.level,
+    prompt: question.prompt,
+    answerKind: question.answerKind,
+    hint: question.hint,
+    choices: buildChoices(question.answer, question.answerKind) ?? void 0
+  };
+}
+function createSession(options = {}) {
+  const session2 = new PracticeSession({
+    level: options.level,
+    topics: options.topics,
+    seed: options.seed
+  });
+  const playerName2 = options.playerName ?? "Player";
+  let attemptsUsed = 0;
+  let current = null;
+  return {
+    nextQuestion(topicId) {
+      current = session2.nextQuestion(topicId);
+      attemptsUsed = 0;
+      return toPublic(current);
+    },
+    submit(answer, submitOptions) {
+      if (!current) {
+        throw new Error("No question is active");
+      }
+      attemptsUsed += 1;
+      const checked = checkAnswer(current, answer);
+      const outcome = session2.submit(answer, { elapsedMs: submitOptions?.elapsedMs });
+      current = null;
+      writeScore({
+        name: playerName2,
+        points: session2.getScore().points,
+        bestStreak: session2.getScore().bestStreak,
+        at: Date.now()
+      });
+      return {
+        correct: outcome.correct,
+        bonus: outcome.bonus,
+        powerUp: outcome.powerUp,
+        points: outcome.points,
+        streak: outcome.streak,
+        expected: checked.expected,
+        attemptsUsed
+      };
+    },
+    getScore() {
+      const score = session2.getScore();
+      return {
+        points: score.points,
+        streak: score.streak,
+        bestStreak: score.bestStreak
+      };
+    },
+    getCurrent() {
+      return current ? toPublic(current) : null;
+    }
+  };
+}
+
 // src/styles.ts
 var OVERLAY_CSS = `
 :host {
   all: initial;
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  --lpk-font: "Trebuchet MS", "Segoe UI", sans-serif;
+  --lpk-text: #1b1140;
+  --lpk-card-bg: linear-gradient(180deg, #fff7d6 0%, #ffe3f3 48%, #d9f4ff 100%);
+  --lpk-overlay: rgba(18, 10, 48, 0.62);
+  --lpk-accent: #5b4dff;
+  --lpk-badge-bg: #ff4f9a;
+  --lpk-badge-text: #ffffff;
+  --lpk-button-bg: #ffffff;
+  --lpk-button-text: #1b1140;
+  --lpk-go-bg: #3ee08f;
+  --lpk-go-text: #ffffff;
+  --lpk-radius: 28px;
+  --lpk-prompt-size: clamp(32px, 7vw, 48px);
+  --lpk-shadow: 0 18px 0 #ff7ab8, 0 28px 50px rgba(0,0,0,.28);
+  font-family: var(--lpk-font);
+}
+:host([data-theme="space"]) {
+  --lpk-text: #ffffff;
+  --lpk-card-bg: linear-gradient(180deg, #1b1464 0%, #3b2bb5 55%, #6d4dff 100%);
+  --lpk-badge-bg: #ffd84d;
+  --lpk-badge-text: #1b1140;
+  --lpk-shadow: 0 18px 0 #24186e, 0 28px 50px rgba(0,0,0,.4);
+}
+:host([data-theme="jungle"]) {
+  --lpk-card-bg: linear-gradient(180deg, #e9ffd6 0%, #b8f27a 50%, #7ad37a 100%);
+  --lpk-shadow: 0 18px 0 #2f8a3a, 0 28px 50px rgba(0,0,0,.28);
 }
 .lpk-root {
   position: fixed;
@@ -1358,7 +1562,7 @@ var OVERLAY_CSS = `
   display: none;
   align-items: center;
   justify-content: center;
-  background: rgba(18, 10, 48, 0.62);
+  background: var(--lpk-overlay);
   backdrop-filter: blur(4px);
 }
 .lpk-root.open { display: flex; }
@@ -1366,24 +1570,16 @@ var OVERLAY_CSS = `
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100vh - 24px);
   overflow: auto;
-  border-radius: 28px;
+  border-radius: var(--lpk-radius);
   padding: 22px 22px 18px;
-  color: #1b1140;
-  background: linear-gradient(180deg, #fff7d6 0%, #ffe3f3 48%, #d9f4ff 100%);
-  box-shadow: 0 18px 0 #ff7ab8, 0 28px 50px rgba(0,0,0,.28);
+  color: var(--lpk-text);
+  background: var(--lpk-card-bg);
+  box-shadow: var(--lpk-shadow);
   border: 5px solid #fff;
   position: relative;
   animation: pop .28s ease-out;
 }
-.lpk-card.theme-space {
-  background: linear-gradient(180deg, #1b1464 0%, #3b2bb5 55%, #6d4dff 100%);
-  color: #fff;
-  box-shadow: 0 18px 0 #24186e, 0 28px 50px rgba(0,0,0,.4);
-}
-.lpk-card.theme-jungle {
-  background: linear-gradient(180deg, #e9ffd6 0%, #b8f27a 50%, #7ad37a 100%);
-  box-shadow: 0 18px 0 #2f8a3a, 0 28px 50px rgba(0,0,0,.28);
-}
+:host(.no-anim) .lpk-card { animation: none; }
 @keyframes pop {
   from { transform: scale(.86) translateY(16px); opacity: 0; }
   to { transform: scale(1) translateY(0); opacity: 1; }
@@ -1396,14 +1592,13 @@ var OVERLAY_CSS = `
   margin-bottom: 10px;
 }
 .lpk-badge {
-  background: #ff4f9a;
-  color: white;
+  background: var(--lpk-badge-bg);
+  color: var(--lpk-badge-text);
   font-weight: 800;
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 14px;
 }
-.lpk-card.theme-space .lpk-badge { background: #ffd84d; color: #1b1140; }
 .lpk-iconbtn {
   border: 0;
   border-radius: 14px;
@@ -1411,7 +1606,8 @@ var OVERLAY_CSS = `
   min-height: 44px;
   font-size: 20px;
   cursor: pointer;
-  background: #fff;
+  background: var(--lpk-button-bg);
+  color: var(--lpk-button-text);
   box-shadow: 0 4px 0 #d7c4ff;
 }
 .lpk-title {
@@ -1429,20 +1625,20 @@ var OVERLAY_CSS = `
 .lpk-topics { grid-template-columns: 1fr 1fr; }
 .lpk-choice {
   border: 0;
-  border-radius: 18px;
+  border-radius: calc(var(--lpk-radius) * 0.64);
   min-height: 64px;
   padding: 10px;
   font-size: 18px;
   font-weight: 800;
   cursor: pointer;
-  color: #1b1140;
-  background: #fff;
+  color: var(--lpk-button-text);
+  background: var(--lpk-button-bg);
   box-shadow: 0 5px 0 #ffb3d4;
 }
-.lpk-choice:hover, .lpk-choice:focus-visible { transform: translateY(-1px); outline: 3px solid #5b4dff; }
+.lpk-choice:hover, .lpk-choice:focus-visible { transform: translateY(-1px); outline: 3px solid var(--lpk-accent); }
 .lpk-choice.active { background: #ffe14a; box-shadow: 0 5px 0 #e0b400; }
 .lpk-prompt {
-  font-size: clamp(32px, 7vw, 48px);
+  font-size: var(--lpk-prompt-size);
   font-weight: 900;
   text-align: center;
   margin: 8px 0 12px;
@@ -1454,8 +1650,8 @@ var OVERLAY_CSS = `
   font-size: 32px;
   font-weight: 800;
   text-align: center;
-  border: 4px solid #5b4dff;
-  border-radius: 18px;
+  border: 4px solid var(--lpk-accent);
+  border-radius: calc(var(--lpk-radius) * 0.64);
   padding: 10px;
   margin-bottom: 12px;
   background: #fff;
@@ -1467,6 +1663,7 @@ var OVERLAY_CSS = `
   gap: 8px;
 }
 .lpk-keys.compact { grid-template-columns: repeat(3, 1fr); }
+.lpk-keys.choices { grid-template-columns: 1fr 1fr; }
 .lpk-key:disabled { visibility: hidden; }
 .lpk-key {
   min-height: 52px;
@@ -1475,11 +1672,11 @@ var OVERLAY_CSS = `
   font-size: 22px;
   font-weight: 800;
   cursor: pointer;
-  background: #fff;
-  color: #1b1140;
+  background: var(--lpk-button-bg);
+  color: var(--lpk-button-text);
   box-shadow: 0 4px 0 #c9b8ff;
 }
-.lpk-key.go { background: #3ee08f; box-shadow: 0 4px 0 #1ea864; }
+.lpk-key.go { background: var(--lpk-go-bg); box-shadow: 0 4px 0 #1ea864; }
 .lpk-key.warn { background: #ffd36a; box-shadow: 0 4px 0 #d7a21a; }
 .lpk-hint { text-align: center; min-height: 22px; font-weight: 700; }
 .lpk-timer {
@@ -1508,18 +1705,18 @@ var OVERLAY_CSS = `
   font-weight: 800;
   color: #8a1048;
 }
-.lpk-card.theme-space .lpk-power { color: #ffe14a; }
+:host([data-theme="space"]) .lpk-power { color: #ffe14a; }
 .lpk-actions { display: flex; gap: 10px; margin-top: 14px; }
 .lpk-go {
   flex: 1;
   min-height: 54px;
   border: 0;
-  border-radius: 18px;
+  border-radius: calc(var(--lpk-radius) * 0.64);
   font-size: 20px;
   font-weight: 900;
   cursor: pointer;
-  background: #5b4dff;
-  color: white;
+  background: var(--lpk-accent);
+  color: var(--lpk-go-text);
   box-shadow: 0 5px 0 #3428b8;
 }
 .lpk-confetti {
@@ -1547,6 +1744,21 @@ var OVERLAY_CSS = `
   clip: rect(0 0 0 0);
 }
 `;
+var TOKEN_VARS = {
+  fontFamily: "--lpk-font",
+  text: "--lpk-text",
+  cardBackground: "--lpk-card-bg",
+  overlay: "--lpk-overlay",
+  accent: "--lpk-accent",
+  badgeBackground: "--lpk-badge-bg",
+  badgeText: "--lpk-badge-text",
+  buttonBackground: "--lpk-button-bg",
+  buttonText: "--lpk-button-text",
+  goBackground: "--lpk-go-bg",
+  goText: "--lpk-go-text",
+  radius: "--lpk-radius",
+  promptSize: "--lpk-prompt-size"
+};
 
 // src/sounds.ts
 var enabled = true;
@@ -1599,7 +1811,7 @@ var Overlay = class {
   host;
   root;
   mode = "hidden";
-  theme = "candy";
+  config;
   selectedLevel = "P1";
   selectedTopics = /* @__PURE__ */ new Set();
   answer = "";
@@ -1608,24 +1820,33 @@ var Overlay = class {
   timerId = 0;
   resolveAsk = null;
   resolvePicker = null;
-  constructor() {
+  stylesheetLink = null;
+  constructor(config2) {
+    this.config = config2;
     this.host = document.createElement("div");
     this.host.id = "learning-powerup-overlay";
+    this.host.setAttribute("part", "host");
     this.root = this.host.attachShadow({ mode: "open" });
     const style = document.createElement("style");
     style.textContent = OVERLAY_CSS;
     this.root.append(style);
     const wrap = document.createElement("div");
     wrap.className = "lpk-root";
+    wrap.setAttribute("part", "overlay");
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-modal", "true");
     wrap.innerHTML = `<div class="lpk-card" part="card"></div>`;
     this.root.append(wrap);
     document.body.append(this.host);
     this.root.addEventListener("keydown", (event) => this.onKey(event));
+    this.applyConfig(config2);
   }
-  setTheme(theme2) {
-    this.theme = theme2;
+  applyConfig(config2) {
+    this.config = config2;
+    this.host.dataset.theme = config2.theme;
+    this.host.classList.toggle("no-anim", !config2.animations);
+    this.applyTokens(config2.tokens, config2.fontFamily);
+    this.applyStylesheet(config2.stylesheetUrl);
   }
   destroy() {
     this.host.remove();
@@ -1640,12 +1861,12 @@ var Overlay = class {
       this.resolvePicker = resolve;
     });
   }
-  async present(question) {
+  async present(question, options) {
     this.question = question;
     this.answer = "";
     this.askedAt = Date.now();
     this.mode = "question";
-    this.renderQuestion();
+    this.renderQuestion(options?.showHint ?? false);
     this.open();
     this.startTimer();
     queueMicrotask(() => this.input()?.focus());
@@ -1653,34 +1874,93 @@ var Overlay = class {
       this.resolveAsk = resolve;
     });
   }
+  showRetry(hint) {
+    this.mode = "retry";
+    const card = this.card();
+    this.root.querySelector(".lpk-keys")?.remove();
+    this.root.querySelector(".lpk-timer")?.remove();
+    const result = document.createElement("div");
+    result.className = "lpk-result";
+    result.setAttribute("part", "feedback");
+    result.textContent = this.config.strings.tryAgain;
+    card.append(result);
+    if (hint) {
+      const hintEl = document.createElement("div");
+      hintEl.className = "lpk-hint";
+      hintEl.setAttribute("part", "hint");
+      hintEl.textContent = `${this.config.strings.hintPrefix} ${hint}`;
+      card.append(hintEl);
+    }
+    return new Promise((resolve) => {
+      window.setTimeout(resolve, Math.min(900, this.config.feedbackMs));
+    });
+  }
   showFeedback(options) {
+    if (this.config.hideFeedback) {
+      this.close();
+      return Promise.resolve();
+    }
     const card = this.card();
     this.root.querySelector(".lpk-keys")?.remove();
     this.root.querySelector(".lpk-timer")?.remove();
     this.root.querySelector(".lpk-hint")?.remove();
+    const custom = this.config.formatFeedback?.(options);
     const result = document.createElement("div");
     result.className = "lpk-result";
-    result.textContent = options.correct ? "Yes! Power-up unlocked!" : `Almost! Answer: ${options.expected}`;
-    const power = document.createElement("div");
-    power.className = "lpk-power";
-    power.textContent = options.correct ? `${labelPower(options.powerUp)}  \xB7  +${options.points}  \xB7  streak ${options.streak}` : "Keep going \u2014 the next star is yours!";
-    card.append(result, power);
-    if (options.correct && options.streak >= 3) {
+    result.setAttribute("part", "feedback");
+    if (custom === null) {
+      result.textContent = "";
+    } else if (typeof custom === "string") {
+      result.textContent = custom;
+    } else {
+      result.textContent = options.correct ? this.config.strings.correct : fillTemplate(this.config.strings.wrong, { answer: options.expected });
+    }
+    card.append(result);
+    if (this.config.showPowerUpFeedback && custom !== null) {
+      const power = document.createElement("div");
+      power.className = "lpk-power";
+      power.setAttribute("part", "power");
+      if (options.correct) {
+        const display = options.powerUp ? this.config.powerUps[options.powerUp] : this.config.powerUps.spark;
+        const label = display.icon ? `${display.icon} ${display.name}` : display.name;
+        power.textContent = `${label}  \xB7  +${options.points}  \xB7  streak ${options.streak}`;
+      } else {
+        power.textContent = this.config.strings.keepGoing;
+      }
+      card.append(power);
+    }
+    if (options.correct && options.streak >= 3 && this.config.confetti) {
       this.burst();
     }
     return new Promise((resolve) => {
       window.setTimeout(() => {
         this.close();
         resolve();
-      }, options.correct ? 1100 : 1400);
+      }, options.correct ? this.config.feedbackMs : Math.max(this.config.feedbackMs, 1400));
     });
+  }
+  applyTokens(tokens, fontFamily) {
+    for (const [key, cssVar] of Object.entries(TOKEN_VARS)) {
+      const value = key === "fontFamily" ? fontFamily ?? tokens.fontFamily : tokens[key];
+      if (value) {
+        this.host.style.setProperty(cssVar, value);
+      } else {
+        this.host.style.removeProperty(cssVar);
+      }
+    }
+  }
+  applyStylesheet(url) {
+    this.stylesheetLink?.remove();
+    this.stylesheetLink = null;
+    if (!url) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = url;
+    this.root.prepend(link);
+    this.stylesheetLink = link;
   }
   open() {
     this.wrap().classList.add("open");
-    this.card().classList.remove("theme-space", "theme-jungle");
-    if (this.theme !== "candy") {
-      this.card().classList.add(`theme-${this.theme}`);
-    }
   }
   close() {
     this.wrap().classList.remove("open");
@@ -1698,13 +1978,14 @@ var Overlay = class {
   }
   renderChrome(title, subtitle) {
     const card = this.card();
+    const strings = this.config.strings;
     card.innerHTML = `
-      <div class="lpk-top">
-        <div class="lpk-badge">Math Power-up</div>
-        <button class="lpk-iconbtn sound" type="button" aria-label="Toggle sound">${isSoundEnabled() ? "\u{1F50A}" : "\u{1F507}"}</button>
+      <div class="lpk-top" part="header">
+        <div class="lpk-badge" part="badge">${escapeHtml(strings.badge)}</div>
+        <button class="lpk-iconbtn sound" part="sound" type="button" aria-label="Toggle sound">${isSoundEnabled() ? strings.soundOn : strings.soundOff}</button>
       </div>
-      <h2 class="lpk-title">${title}</h2>
-      <p class="lpk-sub">${subtitle}</p>
+      <h2 class="lpk-title" part="title">${escapeHtml(title)}</h2>
+      <p class="lpk-sub" part="subtitle">${escapeHtml(subtitle)}</p>
     `;
     card.querySelector(".sound")?.addEventListener("click", () => {
       setSoundEnabled(!isSoundEnabled());
@@ -1713,17 +1994,20 @@ var Overlay = class {
   }
   renderChromeRefresh() {
     if (this.mode === "picker") this.renderPicker();
-    if (this.mode === "question" && this.question) this.renderQuestion();
+    if (this.mode === "question" && this.question) this.renderQuestion(false);
   }
   renderPicker() {
-    this.renderChrome("Pick your level!", "Choose a Primary level, then the topics you want to practise.");
+    const strings = this.config.strings;
+    this.renderChrome(strings.pickerTitle, strings.pickerSubtitle);
     const card = this.card();
     const levels = document.createElement("div");
     levels.className = "lpk-levels";
+    levels.setAttribute("part", "levels");
     for (const level of LEVELS) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `lpk-choice${level === this.selectedLevel ? " active" : ""}`;
+      btn.setAttribute("part", "choice");
       btn.textContent = level;
       btn.title = LEVEL_LABELS[level];
       btn.addEventListener("click", () => {
@@ -1736,11 +2020,13 @@ var Overlay = class {
     }
     const topics = document.createElement("div");
     topics.className = "lpk-topics";
+    topics.setAttribute("part", "topics");
     topics.style.marginTop = "12px";
     for (const topic of topicsForLevel(this.selectedLevel)) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `lpk-choice${this.selectedTopics.has(topic.id) ? " active" : ""}`;
+      btn.setAttribute("part", "choice");
       btn.textContent = topic.shortName;
       btn.addEventListener("click", () => {
         playTap();
@@ -1758,7 +2044,8 @@ var Overlay = class {
     const go = document.createElement("button");
     go.type = "button";
     go.className = "lpk-go";
-    go.textContent = "Let's play!";
+    go.setAttribute("part", "play");
+    go.textContent = strings.play;
     go.addEventListener("click", () => {
       playTap();
       const result = { level: this.selectedLevel, topics: [...this.selectedTopics] };
@@ -1769,39 +2056,92 @@ var Overlay = class {
     actions.append(go);
     card.append(levels, topics, actions);
   }
-  renderQuestion() {
+  renderQuestion(showHint) {
     if (!this.question) return;
+    const strings = this.config.strings;
     const topicName = getTopic(this.question.topicId)?.name ?? "Math";
-    this.renderChrome("Power-up question!", `${LEVEL_LABELS[this.question.level]} \xB7 ${topicName}`);
+    this.renderChrome(strings.questionTitle, `${LEVEL_LABELS[this.question.level]} \xB7 ${topicName}`);
     const card = this.card();
-    const timer = document.createElement("div");
-    timer.className = "lpk-timer";
-    timer.innerHTML = "<span></span>";
+    if (this.config.timerEnabled) {
+      const timer = document.createElement("div");
+      timer.className = "lpk-timer";
+      timer.setAttribute("part", "timer");
+      timer.innerHTML = "<span></span>";
+      card.append(timer);
+    }
     const prompt = document.createElement("div");
     prompt.className = "lpk-prompt";
+    prompt.setAttribute("part", "prompt");
     prompt.textContent = this.question.prompt;
-    const input = document.createElement("input");
-    input.className = "lpk-answer";
-    input.value = this.answer;
-    input.setAttribute("aria-label", "Your answer");
-    input.autocomplete = "off";
-    input.inputMode = this.question.answerKind === "yesno" ? "text" : "decimal";
-    input.addEventListener("input", () => {
-      this.answer = input.value;
-    });
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") this.submit();
-    });
-    const hint = document.createElement("div");
-    hint.className = "lpk-hint";
-    hint.textContent = this.question.hint ?? hintFor(this.question.answerKind);
+    card.append(prompt);
+    const useChoices = this.shouldUseChoices();
+    if (!useChoices) {
+      const input = document.createElement("input");
+      input.className = "lpk-answer";
+      input.setAttribute("part", "answer");
+      input.value = this.answer;
+      input.setAttribute("aria-label", strings.answerLabel);
+      input.autocomplete = "off";
+      input.inputMode = this.question.answerKind === "yesno" ? "text" : "decimal";
+      input.addEventListener("input", () => {
+        this.answer = input.value;
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") this.submit();
+      });
+      card.append(input);
+    }
+    if (this.config.hints) {
+      const hint = document.createElement("div");
+      hint.className = "lpk-hint";
+      hint.setAttribute("part", "hint");
+      const text = this.question.hint ?? hintFor(this.question.answerKind, strings);
+      hint.textContent = showHint ? `${strings.hintPrefix} ${text}` : text;
+      card.append(hint);
+    }
+    if (useChoices) {
+      const keys2 = document.createElement("div");
+      keys2.className = "lpk-keys choices";
+      keys2.setAttribute("part", "choices");
+      const choices = buildChoices(this.question.answer, this.question.answerKind) ?? [];
+      for (const label of choices) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lpk-key";
+        btn.setAttribute("part", "choice");
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+          playTap();
+          this.answer = label;
+          this.submit();
+        });
+        keys2.append(btn);
+      }
+      card.append(keys2);
+      return;
+    }
+    if (this.config.keypad === "keyboard") {
+      const actions = document.createElement("div");
+      actions.className = "lpk-actions";
+      const go = document.createElement("button");
+      go.type = "button";
+      go.className = "lpk-go";
+      go.setAttribute("part", "go");
+      go.textContent = strings.go;
+      go.addEventListener("click", () => this.submit());
+      actions.append(go);
+      card.append(actions);
+      return;
+    }
     const keys = document.createElement("div");
     keys.className = `lpk-keys${this.question.answerKind === "integer" || this.question.answerKind === "decimal" ? " compact" : ""}`;
-    const labels = keypadFor(this.question.answerKind);
+    keys.setAttribute("part", "keypad");
+    const labels = keypadFor(this.question.answerKind, strings.go);
     for (const label of labels) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `lpk-key${label === "GO" ? " go" : label === "\u232B" ? " warn" : ""}`;
+      btn.className = `lpk-key${label === strings.go || label === "GO" ? " go" : label === "\u232B" ? " warn" : ""}`;
+      btn.setAttribute("part", "key");
       btn.textContent = label;
       if (!label) {
         btn.disabled = true;
@@ -1811,11 +2151,21 @@ var Overlay = class {
       }
       keys.append(btn);
     }
-    card.append(timer, prompt, input, hint, keys);
+    card.append(keys);
+  }
+  shouldUseChoices() {
+    if (!this.question) return false;
+    if (this.config.keypad === "choices") {
+      return buildChoices(this.question.answer, this.question.answerKind) !== null;
+    }
+    if (this.config.keypad === "auto" && this.question.answerKind === "yesno") {
+      return false;
+    }
+    return false;
   }
   press(label) {
     playTap();
-    if (label === "GO") {
+    if (label === this.config.strings.go || label === "GO") {
       this.submit();
       return;
     }
@@ -1837,10 +2187,11 @@ var Overlay = class {
     resolve({ answer, elapsedMs });
   }
   startTimer() {
+    window.clearInterval(this.timerId);
+    if (!this.config.timerEnabled) return;
     const bar = this.root.querySelector(".lpk-timer > span");
     const started = Date.now();
-    const duration = 12e3;
-    window.clearInterval(this.timerId);
+    const duration = this.config.timerMs;
     this.timerId = window.setInterval(() => {
       const left = Math.max(0, 1 - (Date.now() - started) / duration);
       if (bar) bar.style.transform = `scaleX(${left})`;
@@ -1850,6 +2201,7 @@ var Overlay = class {
     const card = this.card();
     const layer = document.createElement("div");
     layer.className = "lpk-confetti";
+    layer.setAttribute("part", "confetti");
     const colors = ["#ff4f9a", "#ffe14a", "#3ee08f", "#5b4dff", "#ff8a3d"];
     for (let i = 0; i < 28; i += 1) {
       const bit = document.createElement("i");
@@ -1868,58 +2220,26 @@ var Overlay = class {
     }
   }
 };
-function keypadFor(kind) {
-  if (kind === "yesno") return ["yes", "no", "\u232B", "GO"];
-  if (kind === "integer") return ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u232B", "0", "GO"];
+function keypadFor(kind, go) {
+  if (kind === "yesno") return ["yes", "no", "\u232B", go];
+  if (kind === "integer") return ["1", "2", "3", "4", "5", "6", "7", "8", "9", "\u232B", "0", go];
   if (kind === "decimal" || kind === "percent") {
-    return ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "GO"];
+    return ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", go];
   }
-  if (kind === "fraction") return ["1", "2", "3", "\u232B", "4", "5", "6", "/", "7", "8", "9", "GO", "\u2423", "0", ".", ""];
-  if (kind === "remainder") return ["1", "2", "3", "\u232B", "4", "5", "6", "r", "7", "8", "9", "GO", "", "0", "", ""];
-  if (kind === "ratio") return ["1", "2", "3", "\u232B", "4", "5", "6", ":", "7", "8", "9", "GO", "", "0", "", ""];
-  return ["1", "2", "3", "\u232B", "4", "5", "6", "/", "7", "8", "9", "r", ".", "0", ":", "GO"];
+  if (kind === "fraction") return ["1", "2", "3", "\u232B", "4", "5", "6", "/", "7", "8", "9", go, "\u2423", "0", ".", ""];
+  if (kind === "remainder") return ["1", "2", "3", "\u232B", "4", "5", "6", "r", "7", "8", "9", go, "", "0", "", ""];
+  if (kind === "ratio") return ["1", "2", "3", "\u232B", "4", "5", "6", ":", "7", "8", "9", go, "", "0", "", ""];
+  return ["1", "2", "3", "\u232B", "4", "5", "6", "/", "7", "8", "9", "r", ".", "0", ":", go];
 }
-function hintFor(kind) {
-  if (kind === "fraction") return "Fractions like 1/2 or 1 1/2 are both okay.";
-  if (kind === "remainder") return "Example: 5 r 2";
-  if (kind === "yesno") return "Tap yes or no.";
-  if (kind === "ratio") return "You can type 2:3 or a number.";
-  return "Type your answer, then tap GO!";
+function hintFor(kind, strings) {
+  if (kind === "fraction") return strings.hintFraction;
+  if (kind === "remainder") return strings.hintRemainder;
+  if (kind === "yesno") return strings.hintYesNo;
+  if (kind === "ratio") return strings.hintRatio;
+  return strings.hintDefault;
 }
-function labelPower(powerUp) {
-  switch (powerUp) {
-    case "shield":
-      return "Shield!";
-    case "rocket":
-      return "Rocket boost!";
-    case "star-burst":
-      return "Star burst!";
-    case "mega-boost":
-      return "MEGA BOOST!";
-    default:
-      return "Spark!";
-  }
-}
-
-// src/leaderboard.ts
-var KEY = "learning-powerup-leaderboard-v1";
-function readLeaderboard() {
-  try {
-    if (typeof localStorage === "undefined") return [];
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-function writeScore(entry) {
-  const next = [...readLeaderboard(), entry].sort((a, b) => b.points - a.points || b.bestStreak - a.bestStreak).slice(0, 10);
-  if (typeof localStorage !== "undefined") {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  }
-  return next;
+function escapeHtml(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 // src/index.ts
@@ -1928,7 +2248,7 @@ var session = null;
 var playerName = "Player";
 var currentLevel = "P1";
 var currentTopics;
-var theme = "candy";
+var config = resolveConfig();
 var ready = Promise.resolve();
 var listeners = {
   correct: /* @__PURE__ */ new Set(),
@@ -1944,16 +2264,46 @@ function ensureDom() {
   if (typeof document === "undefined") {
     throw new Error("Learning Power-up SDK needs a browser document");
   }
-  overlay ??= new Overlay();
+  overlay ??= new Overlay(config);
+  overlay.applyConfig(config);
+}
+function hintForQuestion(question) {
+  if (!config.hints) return null;
+  return question.hint ?? null;
+}
+async function collectAnswer(question, options, attempt, attemptsLeft, showHint) {
+  if (options.render) {
+    const started = Date.now();
+    return new Promise((resolve) => {
+      const submit = (answer) => {
+        resolve({ answer, elapsedMs: Date.now() - started });
+      };
+      void options.render?.({
+        question: {
+          id: question.id,
+          topicId: question.topicId,
+          level: question.level,
+          prompt: question.prompt,
+          answerKind: question.answerKind,
+          hint: question.hint
+        },
+        attempt,
+        attemptsLeft,
+        hint: showHint ? hintForQuestion(question) : config.hints ? question.hint ?? null : null,
+        submit
+      });
+    });
+  }
+  ensureDom();
+  return overlay.present(question, { attempt, showHint });
 }
 async function init(options = {}) {
+  config = resolveConfig(options, config);
+  playerName = options.playerName ?? playerName;
+  setSoundEnabled(config.sound);
+  currentLevel = options.level ?? currentLevel;
+  currentTopics = options.topics ?? currentTopics;
   ensureDom();
-  theme = options.theme ?? "candy";
-  overlay?.setTheme(theme);
-  playerName = options.playerName ?? "Player";
-  setSoundEnabled(options.sound ?? true);
-  currentLevel = options.level ?? "P1";
-  currentTopics = options.topics;
   ready = (async () => {
     if (options.showPickerOnInit !== false) {
       const picked = await overlay.pick(currentLevel, currentTopics);
@@ -1973,7 +2323,9 @@ async function showPicker() {
 }
 async function ask(options = {}) {
   await ready;
-  ensureDom();
+  if (!options.render) {
+    ensureDom();
+  }
   if (!session) {
     session = new PracticeSession({ level: options.level ?? currentLevel, topics: currentTopics });
   }
@@ -1982,7 +2334,27 @@ async function ask(options = {}) {
     session = new PracticeSession({ level: currentLevel, topics: currentTopics });
   }
   const question = session.nextQuestion(options.topic);
-  const submitted = await overlay.present(question);
+  const maxAttempts = config.attempts;
+  let attemptsUsed = 0;
+  let submitted = { answer: "", elapsedMs: 0 };
+  let checked = checkAnswer(question, "");
+  while (attemptsUsed < maxAttempts) {
+    attemptsUsed += 1;
+    submitted = await collectAnswer(
+      question,
+      options,
+      attemptsUsed,
+      maxAttempts - attemptsUsed + 1,
+      attemptsUsed > 1
+    );
+    checked = checkAnswer(question, submitted.answer);
+    if (checked.correct || attemptsUsed >= maxAttempts) {
+      break;
+    }
+    if (!options.render) {
+      await overlay.showRetry(config.hints ? question.hint ?? null : null);
+    }
+  }
   const outcome = session.submit(submitted.answer, { elapsedMs: submitted.elapsedMs });
   const payload = {
     correct: outcome.correct,
@@ -2002,13 +2374,20 @@ async function ask(options = {}) {
     playWrong();
     emit("wrong", payload);
   }
-  await overlay.showFeedback({
-    correct: outcome.correct,
-    expected: outcome.expected,
-    powerUp: outcome.powerUp,
-    points: outcome.points,
-    streak: outcome.streak
-  });
+  const hideFeedback = config.hideFeedback || Boolean(options.render);
+  if (!hideFeedback) {
+    const display = outcome.powerUp ? config.powerUps[outcome.powerUp] : config.powerUps.spark;
+    const info = {
+      correct: outcome.correct,
+      expected: outcome.expected,
+      powerUp: outcome.powerUp,
+      powerUpName: display.name,
+      points: outcome.points,
+      streak: outcome.streak,
+      attemptsUsed
+    };
+    await overlay.showFeedback(info);
+  }
   writeScore({
     name: playerName,
     points: session.getScore().points,
@@ -2050,6 +2429,11 @@ function destroy() {
   overlay?.destroy();
   overlay = null;
   session = null;
+  playerName = "Player";
+  currentLevel = "P1";
+  currentTopics = void 0;
+  config = resolveConfig();
+  ready = Promise.resolve();
 }
 var api = {
   init,
@@ -2061,7 +2445,8 @@ var api = {
   onStreak,
   getScore,
   getLeaderboard,
-  destroy
+  destroy,
+  createSession
 };
 var index_default = api;
 if (typeof window !== "undefined") {
@@ -2069,6 +2454,7 @@ if (typeof window !== "undefined") {
 }
 export {
   ask,
+  createSession,
   index_default as default,
   destroy,
   getLeaderboard,

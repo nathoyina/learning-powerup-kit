@@ -10,10 +10,10 @@ Primary install from npm:
   npm install @nathonanana/learning-powerup-sdk
   import LearningPowerUp from "@nathonanana/learning-powerup-sdk";
 
-The published package default-exports init, ask, showPicker, onCorrect, onWrong, onStreak, getScore, and getLeaderboard. Named imports such as init and ask also work.
+The published package default-exports init, ask, showPicker, onCorrect, onWrong, onStreak, getScore, getLeaderboard, and createSession. Named imports such as init and ask also work.
 
 Script tag:
-  <script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.1.0/dist/index.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js"></script>
   const kit = window.LearningPowerUp;
 
 GitHub fallback:
@@ -40,6 +40,16 @@ LearningPowerUp.onStreak((e) => {});
 LearningPowerUp.getScore();
 LearningPowerUp.getLeaderboard(); // localStorage top 10
 await LearningPowerUp.showPicker();
+
+## Customisation
+
+Existing init() and ask() calls stay valid. Games can go from light tweaks to a fully custom question screen.
+
+1. Styling: tokens { accent, radius, fontFamily, cardBackground, ... }, fontFamily, stylesheetUrl. Host CSS can use #learning-powerup-overlay { --lpk-accent: ... } and ::part(card), ::part(prompt), ::part(keypad).
+2. Copy: strings { badge, pickerTitle, play, questionTitle, correct, wrong, ... }.
+3. Power-ups and feedback: powerUps { spark: { name, icon } }, formatFeedback(info), hideFeedback, showPowerUpFeedback, confetti, animations.
+4. Input and pacing: timer false or { durationMs }, keypad auto | keypad | keyboard | choices, attempts, hints.
+5. Headless: const session = LearningPowerUp.createSession({ level: "P2" }); session.nextQuestion(); session.submit(answer); or ask({ render(ctx) { ctx.submit(answer) } }).
 
 ## Integration pattern
 
@@ -74,4 +84,6 @@ Suggested mapping:
 - mega-boost: extra life or screen clear
 
 Always add a level/topic choice so P1-P6 students can pick work that suits them.
+
+If the game should look native, customise the popup with tokens, strings, and power-up names, or draw a custom question screen with createSession().
 `.trim();

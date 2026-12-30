@@ -39,7 +39,7 @@ npm install @nathonanana/learning-powerup-sdk
 For a plain HTML game, use the versioned script tag:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.1.0/dist/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js"></script>
 ```
 
 Then use `window.LearningPowerUp`.
@@ -88,6 +88,60 @@ The game decides what the reward means. The kit only reports `{ correct, bonus, 
 
 ---
 
+## Make the question screen feel like your game
+
+You can keep the ready-made popup and only change a few things, or draw the whole question screen yourself. The kit still makes the maths, checks the answer, and keeps score.
+
+**Light tweaks.** Change colours, words, or power-up names:
+
+```js
+await LearningPowerUp.init({
+  theme: "space",
+  showPickerOnInit: true,
+  tokens: {
+    accent: "#7af0ff",
+    radius: "22px",
+  },
+  strings: {
+    badge: "Star Dash Maths",
+    play: "Launch!",
+  },
+  powerUps: {
+    spark: { name: "Star spark", icon: "⭐" },
+    shield: { name: "Comet shield", icon: "☄️" },
+  },
+});
+```
+
+**More control.** Turn the timer off, use the keyboard only, allow a second try, or hide the kit’s “Spark! · +14” line so the game can celebrate in its own way:
+
+```js
+await LearningPowerUp.init({
+  timer: false,
+  keypad: "keyboard", // or "choices" when the question fits
+  attempts: 2,
+  hints: true,
+  hideFeedback: true,
+  confetti: false,
+});
+```
+
+**Your own question screen.** Call `createSession()` from the same SDK package. No second install is needed:
+
+```js
+const session = LearningPowerUp.createSession({ level: "P2" });
+const question = session.nextQuestion();
+// draw question.prompt in your game
+const result = session.submit(playerAnswer);
+// result.correct, result.bonus, result.powerUp, result.points
+```
+
+You can also pass a `render` function to `ask()` if you want the kit to pause and wait while your game draws the question.
+
+Host CSS can style the popup on purpose with CSS variables and `::part()`, for example `#learning-powerup-overlay::part(card)`. By default the popup stays isolated from the game’s own styles.
+
+---
+
 ## Run the demo
 
 ```bash
@@ -100,6 +154,8 @@ Then open [http://localhost:4173](http://localhost:4173).
 - Pick a Primary level and topics.
 - Fly with arrow keys, WASD, or drag.
 - Every 4 stars, a math power-up question appears.
+- Star Dash uses a custom space theme and its own power-up names.
+- Open `/headless.html` to see a game that draws its own question screen.
 
 Star Dash uses the same SDK that games install from npm: `@nathonanana/learning-powerup-sdk`.
 

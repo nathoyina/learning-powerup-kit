@@ -13,5 +13,17 @@ import LearningPowerUp from "@nathonanana/learning-powerup-sdk";
 Script tag:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.1.0/dist/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js"></script>
 ```
+
+## Customise the question screen
+
+`init()` and `ask()` still work as before. Optional extras:
+
+- `tokens`, `fontFamily`, `stylesheetUrl` for colours, fonts, and size
+- `strings` for titles, buttons, and feedback
+- `powerUps`, `formatFeedback`, `hideFeedback`, `confetti`
+- `timer`, `keypad`, `attempts`, `hints`
+- `createSession()` or `ask({ render })` when the game draws its own question UI
+
+See `CHANGELOG.md` for the 0.2.0 notes.

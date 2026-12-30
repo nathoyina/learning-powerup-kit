@@ -11,14 +11,18 @@ Can you help me create a game for primary school math on different concepts such
 1. Find natural reward moments: rare pickups, checkpoints, combo fills, wave clears, treasure chests. Do not quiz on every jump.
 2. Add the SDK from npm: `pnpm add @nathonanana/learning-powerup-sdk` or `npm install @nathonanana/learning-powerup-sdk`.
    - Import: `import LearningPowerUp from "@nathonanana/learning-powerup-sdk"`
-   - Script tag: `<script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.1.0/dist/index.umd.js"></script>` then use `window.LearningPowerUp`
+   - Script tag: `<script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js"></script>` then use `window.LearningPowerUp`
    - GitHub fallback: `pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"`
 3. Call `await LearningPowerUp.init({ showPickerOnInit: true })` so the student can choose P1–P6 and topics.
 4. Pause the game and `const result = await LearningPowerUp.ask()`.
 5. Map the result:
    - `result.correct` → grant `result.powerUp` and add `result.bonus` to the game score
    - wrong answer → no bonus; do not wreck the base game loop
-6. Keep the popup as the kit overlay. Do not restyle it with the host game CSS.
+6. Keep the default overlay unless the game needs a closer match. Then customise in this order:
+   - `tokens`, `strings`, and `powerUps` on `init()`
+   - timer, keypad, attempts, hints, `hideFeedback`, `confetti`
+   - `createSession()` or `ask({ render })` when the game draws its own question UI
+7. Existing `init()` / `ask()` calls and `{ correct, bonus, powerUp, points }` must keep working. Power-up ids stay `spark`, `shield`, `rocket`, `star-burst`, `mega-boost` even if the display names change.
 
 Power-up ids: `spark`, `shield`, `rocket`, `star-burst`, `mega-boost`.
 

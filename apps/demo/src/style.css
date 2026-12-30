@@ -24,3 +24,4 @@ canvas {
   touch-action: none;
 }
 .help { text-align: center; opacity: .85; }
+.help a { color: #ffe14a; }

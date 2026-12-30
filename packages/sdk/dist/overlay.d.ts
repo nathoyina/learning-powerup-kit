@@ -1,5 +1,5 @@
 import { type PrimaryLevel, type Question } from "@learning-powerup/engine";
-import type { ThemeName } from "./types.js";
+import type { FeedbackInfo, ResolvedConfig } from "./types.js";
 export interface PickerResult {
     level: PrimaryLevel;
     topics: string[];
@@ -8,7 +8,7 @@ export declare class Overlay {
     private host;
     private root;
     private mode;
-    private theme;
+    private config;
     private selectedLevel;
     private selectedTopics;
     private answer;
@@ -17,21 +17,22 @@ export declare class Overlay {
     private timerId;
     private resolveAsk;
     private resolvePicker;
-    constructor();
-    setTheme(theme: ThemeName): void;
+    private stylesheetLink;
+    constructor(config: ResolvedConfig);
+    applyConfig(config: ResolvedConfig): void;
     destroy(): void;
     pick(level: PrimaryLevel, topics?: string[]): Promise<PickerResult>;
-    present(question: Question): Promise<{
+    present(question: Question, options?: {
+        attempt?: number;
+        showHint?: boolean;
+    }): Promise<{
         answer: string;
         elapsedMs: number;
     }>;
-    showFeedback(options: {
-        correct: boolean;
-        expected: string;
-        powerUp: string | null;
-        points: number;
-        streak: number;
-    }): Promise<void>;
+    showRetry(hint: string | null): Promise<void>;
+    showFeedback(options: FeedbackInfo): Promise<void>;
+    private applyTokens;
+    private applyStylesheet;
     private open;
     private close;
     private wrap;
@@ -41,6 +42,7 @@ export declare class Overlay {
     private renderChromeRefresh;
     private renderPicker;
     private renderQuestion;
+    private shouldUseChoices;
     private press;
     private submit;
     private startTimer;

@@ -14,6 +14,18 @@ export interface InitOptions {
   playerName?: string;
   sound?: boolean;
   showPickerOnInit?: boolean;
+  tokens?: Record<string, string>;
+  strings?: Record<string, string>;
+  powerUps?: Partial<Record<PowerUpId, { name: string; icon?: string }>>;
+  keypad?: "auto" | "keypad" | "keyboard" | "choices";
+  timer?: boolean | { durationMs?: number };
+  hideFeedback?: boolean;
+}
+
+export interface HeadlessSession {
+  nextQuestion(topicId?: string): { prompt: string; hint?: string };
+  submit(answer: string): AskResult & { streak: number; expected: string };
+  getScore(): { points: number; streak: number; bestStreak: number };
 }
 
 declare const LearningPowerUp: {
@@ -21,6 +33,11 @@ declare const LearningPowerUp: {
   ask(options?: { topic?: string; level?: InitOptions["level"] }): Promise<AskResult>;
   onCorrect(handler: (payload: AskResult & { streak: number }) => void): () => void;
   getScore(): { points: number; streak: number; bestStreak: number };
+  createSession(options?: {
+    level?: InitOptions["level"];
+    topics?: string[];
+    playerName?: string;
+  }): HeadlessSession;
 };
 
 export default LearningPowerUp;
