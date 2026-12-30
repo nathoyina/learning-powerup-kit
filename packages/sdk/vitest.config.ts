@@ -7,7 +7,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
-      "@learning-powerup/engine": resolve(root, "../engine/dist/index.js"),
+      "@learning-powerup/engine": resolve(root, "../engine/src/index.ts"),
     },
   },
   test: {
