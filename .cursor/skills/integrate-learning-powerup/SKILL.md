@@ -14,7 +14,7 @@ Can you help me create a game for primary school math on different concepts such
 1. Read the host game and list reward moments.
 2. Add the SDK from npm: `pnpm add @nathonanana/learning-powerup-sdk` or `npm install @nathonanana/learning-powerup-sdk`.
    - Import: `import LearningPowerUp from "@nathonanana/learning-powerup-sdk"`
-   - Script tag: `https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js`
+   - Script tag: `https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js`, then `window.LearningPowerUp`. A normal `<script>` tag cannot use top-level `await`; wrap `init()` and `ask()` in an `async` function.
    - GitHub fallback: `pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"`
 3. Call `init()` with the colourful level/topic picker.
 4. At reward moments call `ask()` and map `{ correct, bonus, powerUp, points }` to the game's own power-ups and score.

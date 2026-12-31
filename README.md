@@ -65,12 +65,18 @@ The published package exports a default object with `init`, `ask`, `showPicker`,
 
 Script tag:
 
+A normal `<script>` tag cannot use `await` on its own. Put the kit calls inside an `async` function:
+
 ```html
 <script>
-  await LearningPowerUp.init({
-    theme: "candy",
-    showPickerOnInit: true,
-  });
+  async function startLearningPowerUp() {
+    await LearningPowerUp.init({
+      theme: "candy",
+      showPickerOnInit: true,
+    });
+  }
+
+  startLearningPowerUp();
 </script>
 ```
 
@@ -82,6 +88,20 @@ if (result.correct) {
   player.score += result.bonus;
   player.powerUp = result.powerUp; // spark, shield, rocket, star-burst, mega-boost
 }
+```
+
+Script tag:
+
+```html
+<script>
+  async function onReward() {
+    const result = await LearningPowerUp.ask();
+    if (result.correct) {
+      player.score += result.bonus;
+      player.powerUp = result.powerUp; // spark, shield, rocket, star-burst, mega-boost
+    }
+  }
+</script>
 ```
 
 The game decides what the reward means. The kit only reports `{ correct, bonus, powerUp, points }`.

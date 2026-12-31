@@ -14,7 +14,17 @@ The published package default-exports init, ask, showPicker, onCorrect, onWrong,
 
 Script tag:
   <script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js"></script>
+  <script>
+    async function startLearningPowerUp() {
+      await LearningPowerUp.init({
+        theme: "candy",
+        showPickerOnInit: true,
+      });
+    }
+    startLearningPowerUp();
+  </script>
   const kit = window.LearningPowerUp;
+  A normal script tag cannot use await on its own. Wrap kit calls such as init() and ask() in an async function.
 
 GitHub fallback:
   pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"
