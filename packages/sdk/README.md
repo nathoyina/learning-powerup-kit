@@ -14,7 +14,19 @@ Script tag:
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js"></script>
+<script>
+  async function startLearningPowerUp() {
+    await LearningPowerUp.init({
+      theme: "candy",
+      showPickerOnInit: true,
+    });
+  }
+
+  startLearningPowerUp();
+</script>
 ```
+
+A normal `<script>` tag cannot use `await` on its own, so wrap kit calls in an `async` function. Then use `window.LearningPowerUp`.
 
 ## Customise the question screen
 

@@ -16,7 +16,7 @@ Can you help me create a game for primary school math on different concepts such
 1. Find natural reward moments in the host game (rare pickup, checkpoint, combo, chest, wave clear).
 2. Add the SDK from npm: `pnpm add @nathonanana/learning-powerup-sdk` or `npm install @nathonanana/learning-powerup-sdk`.
    - Import: `import LearningPowerUp from "@nathonanana/learning-powerup-sdk"`
-   - Script tag: `https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js`, then `window.LearningPowerUp`
+   - Script tag: `https://cdn.jsdelivr.net/npm/@nathonanana/learning-powerup-sdk@0.2.0/dist/index.umd.js`, then `window.LearningPowerUp`. A normal `<script>` tag cannot use top-level `await`; wrap `init()` and `ask()` in an `async` function.
    - GitHub fallback: `pnpm add "github:nathoyina/learning-powerup-kit#path:/packages/sdk"`
 3. Initialise the kit and show the level/topic picker so P1–P6 students can choose suitable work:
    `await LearningPowerUp.init({ showPickerOnInit: true })`
